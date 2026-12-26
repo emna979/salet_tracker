@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Salat</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#efe4fb">
+<meta name="color-scheme" content="only light">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<script src="firebase-config.js"></script>
+<style>
+:root{color-scheme:only light;--ink:#3b2f55;--mute:#8a7ea3;--glass:rgba(255,255,255,.58);--line:rgba(255,255,255,.85);--shadow:0 10px 30px rgba(120,90,180,.14);
+--lav:#b9a6f2;--lavd:#7b5fd6;--pink:#f7b6cf;--pinkd:#e0639a;--blue:#a9d4f7;--blued:#4a95d6;--peach:#ffc9a8;--peachd:#ee8a4b;--mint:#b5ead0;--mintd:#3fa97c;
+--serif:"Instrument Serif",Georgia,"Times New Roman",serif;--sans:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;font-family:var(--sans);color:var(--ink);min-height:100vh;background:#fbf7ff;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:
+radial-gradient(60% 40% at 8% 0%,var(--b1) 0%,transparent 70%),
+radial-gradient(55% 40% at 100% 28%,var(--b2) 0%,transparent 70%),
+radial-gradient(70% 45% at 0% 72%,var(--b3) 0%,transparent 70%),
+radial-gradient(60% 40% at 100% 100%,var(--b4) 0%,transparent 70%),#fbf7ff}
+body[data-tab=today]{--b1:#f8c9e0;--b2:#cfd6ff;--b3:#e3d2ff;--b4:#ffd9e6}
+body[data-tab=history]{--b1:#c9e4ff;--b2:#e0d4ff;--b3:#d3ecff;--b4:#f8d3ea}
+body[data-tab=friends]{--b1:#ffd8c2;--b2:#f9c8de;--b3:#ffe3d0;--b4:#e2d4ff}
+body[data-tab=settings]{--b1:#cdf1de;--b2:#cfe3ff;--b3:#e8e0ff;--b4:#ffe6c9}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+.glass{background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow)}
+main{max-width:480px;margin:0 auto;padding:max(env(safe-area-inset-top),14px) 16px 130px}
+.ptitle{font-family:var(--serif);font-weight:400;font-size:40px;margin:18px 4px 12px;line-height:1.05}
+.foot{text-align:center;color:var(--mute);font-size:13px;font-weight:500;margin:14px 8px 0;min-height:18px;line-height:1.4}
+
+/* week strip */
+.weekbar{padding:12px 10px 10px}
+.wk-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;padding:0 4px}
+.wk-head b{font-weight:600;font-size:14px;letter-spacing:.04em}
+.ic{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.75);font-size:20px;line-height:1;color:var(--lavd)}
+.ic:disabled{opacity:.3;cursor:default}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.d{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 7px;border-radius:18px;border:1px solid transparent}
+.d small{font-size:11px;color:var(--mute);font-weight:700;text-transform:uppercase}
+.d b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:600}
+.d.today small{color:var(--pinkd)}
+.d.today b{outline:2px solid var(--pink);outline-offset:1px}
+.d.sel{background:linear-gradient(160deg,#fff,#efe4ff);box-shadow:0 6px 16px rgba(123,95,214,.22);border-color:#fff}
+.d.sel b{color:var(--lavd)}
+.d.fut{opacity:.55}
+.pips{display:flex;gap:2px;height:5px}
+.pips i{width:5px;height:5px;border-radius:50%;background:rgba(123,95,214,.18)}
+.pips i.on{background:var(--pinkd)}
+.pips.full i{background:var(--mintd)}
+
+/* hero */
+.hero{margin:14px 0 10px;padding:22px 20px 20px;text-align:center}
+.hero small{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:700}
+.hero .big{font-family:var(--serif);font-size:68px;line-height:1.05;margin:6px 0 2px;padding:0 4px .08em;background:linear-gradient(135deg,#7b5fd6,#e0639a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0 0 14px;color:var(--mute);font-size:14px;line-height:1.4;font-weight:500}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;border-radius:999px;background:#fff;border:1px solid rgba(185,166,242,.6);color:var(--ink);font-weight:600;font-size:15px;box-shadow:0 6px 16px rgba(123,95,214,.12)}
+.pill.pri{background:linear-gradient(135deg,#c4b2ff,#f5a6c8);color:#fff;border-color:transparent;text-shadow:0 1px 2px rgba(120,60,140,.25)}
+.pill.soft{display:flex;margin:0 auto 6px;background:rgba(255,255,255,.6);font-size:14px;padding:9px 16px}
+.pill:active{transform:scale(.97)}
+.pill:disabled{opacity:.6}
+.greet{margin:18px 6px 14px}
+.greet small{color:var(--mute);font-weight:600;font-size:14px}
+.greet h2{font-family:var(--serif);font-weight:400;font-size:36px;line-height:1.08;margin:2px 0 0}
+
+/* prayer rows */
+.row{display:flex;align-items:center;gap:14px;padding:12px 16px 12px 12px;margin-bottom:10px;border-radius:24px;border:1.5px solid rgba(255,255,255,.85);background:linear-gradient(120deg,var(--t),rgba(255,255,255,.62));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:var(--shadow);cursor:pointer;user-select:none;transition:transform .15s}
+.row:active{transform:scale(.98)}
+.row.done{border-color:var(--d)}
+.row.dis{opacity:.55;pointer-events:none}
+.row .n{flex:1;font-weight:700;font-size:18px}
+.row .n small{display:block;font-weight:500;font-size:13px;opacity:.6;direction:rtl;text-align:left}
+.row .t{font-weight:600;font-variant-numeric:tabular-nums;color:var(--mute)}
+.row.late .t{color:#d9507d}
+.c0{--d:var(--lavd);--t:rgba(185,166,242,.5)}
+.c1{--d:var(--pinkd);--t:rgba(247,182,207,.55)}
+.c2{--d:var(--blued);--t:rgba(169,212,247,.55)}
+.c3{--d:var(--peachd);--t:rgba(255,201,168,.6)}
+.c4{--d:var(--mintd);--t:rgba(181,234,208,.6)}
+
+/* flower */
+.fl{display:block;width:50px;height:50px;flex:none;filter:drop-shadow(0 2px 3px rgba(80,50,140,.18))}
+.fl.sm{width:32px;height:32px}
+.fl svg{width:100%;height:100%;overflow:visible}
+.fl path{fill:rgba(255,255,255,.88);stroke:var(--d);stroke-width:1.2;stroke-linejoin:round;transition:fill .3s}
+.fl .back path{fill:rgba(255,255,255,.65)}
+.fl .vein{fill:none;stroke:var(--d);stroke-width:.8;stroke-linecap:round;opacity:.35}
+.fl .core{fill:#fff;stroke:var(--d);stroke-width:1.2;transition:fill .3s}
+.fl .dots circle{fill:#c47f00;opacity:0;transition:opacity .3s}
+.fl.on .back path{fill:color-mix(in srgb,var(--d) 40%,#fff)}
+.fl.on .front>g>path:first-child{fill:color-mix(in srgb,var(--d) 78%,#fff)}
+.fl.on .vein{stroke:#fff;opacity:.75}
+.fl.on .core{fill:#ffd93b;stroke:#e0a100}
+.fl.on .dots circle{opacity:.9}
+.fl.pop svg{animation:bloom .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bloom{0%{transform:scale(.4) rotate(-60deg)}70%{transform:scale(1.2) rotate(10deg)}100%{transform:scale(1) rotate(0)}}
+
+/* history */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.stat{padding:14px 8px;text-align:center}
+.stat b{display:block;font-family:var(--serif);font-weight:400;font-size:38px;line-height:1;color:var(--lavd)}
+.stat small{font-size:12px;color:var(--mute);font-weight:600}
+.cal{padding:14px 12px}
+.cal-h,.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-h{margin-bottom:6px}
+.cal-h span{text-align:center;font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase}
+.cal-g button{aspect-ratio:1;border-radius:14px;font-weight:600;font-size:14px;background:rgba(255,255,255,.55);position:relative;color:var(--ink)}
+.cal-g button.full{background:linear-gradient(135deg,#b5ead0,#c9b8ff)}
+.cal-g button em{position:absolute;right:4px;top:1px;font-size:9px;font-style:normal;color:#2f7d5b}
+.cal-g button.fut{opacity:.4}
+.cal-g button.today{box-shadow:inset 0 0 0 2px var(--pink)}
+.cal-g button.sel{box-shadow:inset 0 0 0 2px var(--lavd)}
+
+/* friends + settings */
+.card{padding:18px;margin-bottom:12px}
+.card small.cap{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:700}
+.code{font-family:var(--serif);font-size:46px;letter-spacing:.06em;margin:2px 0 12px;color:var(--lavd);line-height:1.1}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap}
+.hint{font-size:13px;color:var(--mute);line-height:1.5;margin:10px 0 0;font-weight:500}
+.hint.center{text-align:center}
+.link{color:var(--lavd);font-weight:600;font-size:14px;text-decoration:underline;padding:6px 0}
+.inp{width:100%;padding:13px 16px;border-radius:16px;border:1px solid rgba(185,166,242,.6);background:rgba(255,255,255,.85);font:inherit;color:var(--ink);outline:none}
+.inp:focus{border-color:var(--lavd)}
+.addrow{display:flex;gap:8px;margin-top:10px}
+.frhead{display:flex;justify-content:space-between;align-items:center;margin:16px 6px 8px;font-weight:700}
+.fr{padding:14px 16px;margin-bottom:10px}
+.fr-top{display:flex;align-items:center;gap:12px}
+.fr-top small{display:block;color:var(--mute);font-size:13px;font-weight:500}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:24px;color:#fff;background:linear-gradient(135deg,#c4b2ff,#f5a6c8);flex:none}
+.x{margin-left:auto;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.75);color:var(--mute);font-size:18px}
+.fr-fl{display:flex;justify-content:space-between;margin:12px 6px 4px}
+.fr-fl div{display:flex;flex-direction:column;align-items:center;gap:2px}
+.fr-fl small{font-size:11px;font-weight:700;color:var(--mute)}
+.fr-wk{display:flex;gap:5px;margin-top:10px}
+.fr-wk div{flex:1;text-align:center;font-size:11px;font-weight:700;color:var(--mute)}
+.fr-wk i{display:block;height:26px;border-radius:8px;background:rgba(255,255,255,.7);margin-bottom:3px;position:relative;overflow:hidden}
+.fr-wk i b{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(0deg,var(--pinkd),var(--pink))}
+.field label{display:block;font-size:13px;color:var(--mute);font-weight:600;margin:14px 0 5px}
+.field select{appearance:none;-webkit-appearance:none}
+.nstate{font-size:14px;font-weight:600;color:var(--mute);margin:0 0 10px}
+
+/* nav */
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(360px,calc(100% - 32px));display:flex;justify-content:space-around;padding:8px;border-radius:30px;z-index:10}
+.nav button{width:58px;height:48px;border-radius:18px;display:grid;place-items:center;color:var(--mute)}
+.nav button.on{background:linear-gradient(135deg,#fff,#ece2ff);color:var(--lavd);box-shadow:0 4px 12px rgba(123,95,214,.2)}
+.nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body data-tab="today">
+<main>
+  <!-- TODAY -->
+  <section data-page="today">
+    <div class="weekbar glass">
+      <div class="wk-head"><button class="ic" id="wkPrev" aria-label="Previous week">‹</button><b id="wkTitle"></b><button class="ic" id="wkNext" aria-label="Next week">›</button></div>
+      <div class="wk" id="wk"></div>
+    </div>
+    <div class="hero glass">
+      <small id="heroLabel"></small>
+      <div class="big" id="heroBig"></div>
+      <p id="heroSub"></p>
+      <button class="pill" id="heroBtn" hidden></button>
+    </div>
+    <button class="pill soft" id="notifBtn" hidden>🔔 Enable prayer reminders</button>
+    <div class="greet"><small id="greetSmall"></small><h2 id="greetBig"></h2></div>
+    <div id="list"></div>
+    <p class="foot" id="msg"></p>
+  </section>
+
+  <!-- HISTORY -->
+  <section data-page="history" hidden>
+    <h2 class="ptitle">Your journey</h2>
+    <div class="stats">
+      <div class="stat glass"><b id="stStreak">0</b><small>day streak</small></div>
+      <div class="stat glass"><b id="stMonth">0%</b><small id="stMonthL">this month</small></div>
+      <div class="stat glass"><b id="stTotal">0</b><small>prayers ticked</small></div>
+    </div>
+    <div class="glass cal">
+      <div class="wk-head"><button class="ic" id="mPrev" aria-label="Previous month">‹</button><b id="mTitle"></b><button class="ic" id="mNext" aria-label="Next month">›</button></div>
+      <div class="cal-h" id="calH"></div>
+      <div class="cal-g" id="calG"></div>
+    </div>
+    <p class="foot">Tap a day to tick or edit its prayers.</p>
+  </section>
+
+  <!-- FRIENDS -->
+  <section data-page="friends" hidden>
+    <h2 class="ptitle">Pray together</h2>
+    <div id="frBody"></div>
+    <p class="foot" id="frMsg"></p>
+  </section>
+
+  <!-- SETTINGS -->
+  <section data-page="settings" hidden>
+    <h2 class="ptitle">Settings</h2>
+    <div class="glass card">
+      <small class="cap">Reminders</small>
+      <p class="nstate" id="notifState"></p>
+      <div class="btnrow">
+        <button class="pill pri" id="notifBtn2">Enable reminders</button>
+        <button class="pill" id="testBtn" hidden>Send a test</button>
+      </div>
+    </div>
+    <div class="glass card field">
+      <small class="cap">About you</small>
+      <label for="sName">Your name</label><input class="inp" id="sName" maxlength="24" placeholder="Shown in greetings and to friends">
+      <small class="cap" style="display:block;margin-top:20px">Prayer times</small>
+      <label for="sCity">City</label><input class="inp" id="sCity">
+      <label for="sCountry">Country</label><input class="inp" id="sCountry">
+      <label for="sMethod">Calculation method</label>
+      <select class="inp" id="sMethod">
+        <option value="18">Tunisia (Ministry of Religious Affairs)</option>
+        <option value="3">Muslim World League</option>
+        <option value="2">ISNA</option>
+        <option value="5">Egyptian General Authority</option>
+        <option value="4">Umm al-Qura, Makkah</option>
+        <option value="1">Karachi</option>
+      </select>
+      <label for="sOffset">Remind me (minutes after the adhan)</label><input class="inp" id="sOffset" type="number" min="0" max="60" value="0">
+      <button class="pill pri" id="save" style="width:100%;margin-top:18px">Save</button>
+    </div>
+  </section>
+</main>
+
+<nav class="nav glass">
+  <button data-tab="today" class="on" aria-label="Today"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button>
+  <button data-tab="history" aria-label="History"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></button>
+  <button data-tab="friends" aria-label="Friends"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></button>
+  <button data-tab="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></button>
+</nav>
+
+<script>
+const PR=[["Fajr","Sobh","الصبح"],["Dhuhr","Dhohr","الظهر"],["Asr","Asr","العصر"],["Maghrib","Maghreb","المغرب"],["Isha","Isha","العشاء"]];
+const INIT=["S","D","A","M","I"];
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const dkey=(d=new Date())=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parseKey=k=>{const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)};
+const startOfDay=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const sameDay=(a,b)=>dkey(a)===dkey(b);
+const weekStart=d=>addDays(startOfDay(d),-((d.getDay()+6)%7));
+const fmt=d=>d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+const until=ms=>{const m=Math.max(0,Math.round(ms/60000));return m<1?"<1 min":m<60?m+" min":Math.floor(m/60)+"h "+(m%60)+"m"};
+const PET="M20 20C11.5 15 11 5 20 1.5C29 5 28.5 15 20 20Z";
+const FLOWER=`<svg viewBox="0 0 40 40"><g class="back">${[36,108,180,252,324].map(a=>`<path d="${PET}" transform="rotate(${a} 20 20)"/>`).join("")}</g><g class="front">${[0,72,144,216,288].map(a=>`<g transform="rotate(${a} 20 20)"><path d="${PET}"/><path class="vein" d="M20 17.5V6.5"/></g>`).join("")}</g><circle class="core" cx="20" cy="20" r="5.2"/><g class="dots">${[0,72,144,216,288].map(a=>`<circle cx="20" cy="16.6" r=".9" transform="rotate(${a} 20 20)"/>`).join("")}</g></svg>`;
+
+/* ---------- state ---------- */
+let cfg=Object.assign({city:"Tunis",country:"Tunisia",method:"18",offset:0,name:""},ls.get("cfg",{}));
+let sel=startOfDay(new Date()),wkAnchor=new Date(sel),hm=new Date(sel.getFullYear(),sel.getMonth(),1);
+let tab="today",timesCache={},timers=[],heroTarget=null,popId=null,lastTry=0,lastToday=dkey();
+let me=ls.get("me",null),friends=ls.get("friends",[]);
+
+const getLog=k=>ls.get("log:"+k,{});
+const countOf=k=>{const l=getLog(k);return PR.filter(p=>l[p[0]]).length};
+function streakOf(get){let d=startOfDay(new Date());if(get(dkey(d))<5)d=addDays(d,-1);let n=0;while(get(dkey(d))===5&&n<3650){n++;d=addDays(d,-1)}return n}
+function totalTicks(){let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("log:")){const l=JSON.parse(localStorage.getItem(k))||{};n+=PR.filter(p=>l[p[0]]).length}}}catch{}return n}
+
+function toggle(id){
+  if(sel>startOfDay(new Date()))return;
+  const k=dkey(sel),s=getLog(k);s[id]=!s[id];ls.set("log:"+k,s);
+  popId=s[id]?id:null;render();popId=null;Cloud.queuePush();
+}
+
+/* ---------- prayer times ---------- */
+function toDate(day,hhmm,tz){
+  const [h,m]=hhmm.split(":").map(Number),y=day.getFullYear(),mo=day.getMonth(),d=day.getDate();
+  if(tz){try{
+    const g=Date.UTC(y,mo,d,h,m),o={};
+    new Intl.DateTimeFormat("en-US",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric"}).formatToParts(new Date(g)).forEach(p=>o[p.type]=+p.value);
+    return new Date(g-(Date.UTC(o.year,o.month-1,o.day,o.hour===24?0:o.hour,o.minute)-g));
+  }catch{}}
+  return new Date(y,mo,d,h,m);
+}
+async function loadTimes(date){
+  const k=dkey(date),ck="times2:"+k+"|"+cfg.city+"|"+cfg.country+"|"+cfg.method;
+  let t=ls.get(ck);
+  if(!t){
+    try{
+      const r=await fetch(`https://api.aladhan.com/v1/timingsByCity/${pad(date.getDate())}-${pad(date.getMonth()+1)}-${date.getFullYear()}?city=${encodeURIComponent(cfg.city)}&country=${encodeURIComponent(cfg.country)}&method=${cfg.method}`);
+      const j=await r.json();if(j.code!==200)throw 0;
+      t={tz:j.data.meta&&j.data.meta.timezone,t:{}};PR.forEach(p=>t.t[p[0]]=j.data.timings[p[0]].slice(0,5));
+      ls.set(ck,t);
+    }catch{return null}
+  }
+  return PR.map(p=>({id:p[0],name:p[1],ar:p[2],at:toDate(date,t.t[p[0]],t.tz)}));
+}
+async function refreshAll(){
+  lastTry=Date.now();
+  const today=startOfDay(new Date());
+  for(const d of [today,addDays(today,1),sel]){const k=dkey(d);if(!timesCache[k]){const t=await loadTimes(d);if(t)timesCache[k]=t}}
+  render();schedule();
+}
+async function selectDate(d){
+  sel=startOfDay(d);render();
+  const k=dkey(sel);
+  if(!timesCache[k]){const t=await loadTimes(sel);if(t){timesCache[k]=t;if(dkey(sel)===k)render()}}
+}
+
+/* ---------- notifications ---------- */
+async function showNote(title,body,tag){
+  const reg=navigator.serviceWorker?await navigator.serviceWorker.getRegistration():null;
+  const o={body,tag,icon:"icon-192.png",badge:"icon-192.png",requireInteraction:true,vibrate:[200,100,200]};
+  if(reg)return reg.showNotification(title,o);
+  new Notification(title,o);
+}
+function notify(p,day){
+  if(!("Notification" in window)||Notification.permission!=="granted")return;
+  const dk=dkey(day),nk="notified:"+dk+p.id;if(ls.get(nk))return;ls.set(nk,1);
+  if(getLog(dk)[p.id])return;
+  showNote("🌸 "+p.name,"Time to pray "+p.name+" · "+p.ar,"salat-"+p.id).catch(()=>{});
+}
+function schedule(){
+  timers.forEach(clearTimeout);timers=[];
+  const now=Date.now(),today=startOfDay(new Date()),off=(+cfg.offset||0)*60000;
+  [today,addDays(today,1)].forEach(d=>{
+    (timesCache[dkey(d)]||[]).forEach(p=>{
+      const ms=p.at.getTime()+off-now;
+      if(ms>0&&ms<36*3600e3)timers.push(setTimeout(()=>notify(p,d),ms));
+      else if(ms<=0&&ms>-5*60000)notify(p,d);
+    });
+  });
+}
+function checkDue(){
+  const now=Date.now(),today=startOfDay(new Date()),ts=timesCache[dkey(today)];
+  if(!ts){if(Date.now()-lastTry>5*60000)refreshAll();return}
+  ts.forEach(p=>{const d=now-(p.at.getTime()+(+cfg.offset||0)*60000);if(d>=0&&d<120000)notify(p,today)});
+}
+function updateNotif(){
+  const ok="Notification" in window,perm=ok?Notification.permission:"none";
+  $("#notifBtn").hidden=!ok||perm!=="default";
+  $("#notifBtn2").hidden=!ok||perm==="granted";
+  $("#testBtn").hidden=!ok||perm!=="granted";
+  $("#notifState").textContent=!ok?"Not supported in this browser.":perm==="granted"?"Reminders are on ✓":perm==="denied"?"Blocked — allow notifications for this site in your browser settings.":"Reminders are off.";
+}
+async function askNotif(){try{await Notification.requestPermission()}catch{}updateNotif();schedule()}
+
+/* ---------- render: today ---------- */
+function renderToday(){
+  const today=startOfDay(new Date()),now=new Date(),k=dkey(sel);
+  const isToday=sel.getTime()===today.getTime(),isFuture=sel>today;
+  const log=getLog(k),times=timesCache[k]||null,cnt=PR.filter(p=>log[p[0]]).length;
+
+  const ws=weekStart(wkAnchor);
+  $("#wkTitle").textContent=addDays(ws,3).toLocaleDateString([],{month:"long",year:"numeric"});
+  $("#wkNext").disabled=addDays(ws,7)>today;
+  $("#wk").innerHTML=Array.from({length:7},(_,i)=>{
+    const d=addDays(ws,i),dk=dkey(d),c=countOf(dk);
+    return `<button class="d${sameDay(d,sel)?" sel":""}${sameDay(d,today)?" today":""}${d>today?" fut":""}" data-k="${dk}"><small>${d.toLocaleDateString([],{weekday:"narrow"})}</small><b>${d.getDate()}</b><span class="pips${c===5?" full":""}">${[0,1,2,3,4].map(j=>`<i class="${j<c?"on":""}"></i>`).join("")}</span></button>`;
+  }).join("");
+
+  const dayName=sel.toLocaleDateString([],{weekday:"long",day:"numeric",month:"long"});
+  let label,big,sub,btn=null;
+  if(isFuture){label=dayName;big="Soon";sub="You can tick this day's prayers once it arrives."}
+  else if(!isToday){label=dayName;big=cnt+" / 5";sub=cnt===5?"All five prayed. Mashallah! 🌸":(5-cnt)+" not ticked yet — tap a prayer below to add it."}
+  else if(cnt===5){label="Today";big="All done";sub="Mashallah, all 5 prayers ticked 🌼🌸🌷"}
+  else if(!times){label="Today";big=cnt+" / 5";sub="Prayer times aren't available right now — check your connection."}
+  else{
+    const up=times.find(p=>!log[p.id]&&p.at>now),due=times.filter(p=>!log[p.id]&&p.at<=now),first=due[0];
+    if(up){label="Next prayer · "+up.name;big=until(up.at-now);sub=up.name+" at "+fmt(up.at)+(first?" · "+first.name+" isn't ticked yet":"")}
+    else{label="Still to pray";big=first.name;sub=due.length+" prayer"+(due.length>1?"s":"")+" not ticked yet"}
+    if(first)btn={id:first.id,text:"Mark "+first.name+" as prayed"};
+  }
+  $("#heroLabel").textContent=label;$("#heroBig").textContent=big;$("#heroSub").textContent=sub;
+  $("#heroBtn").hidden=!btn;heroTarget=btn?btn.id:null;if(btn)$("#heroBtn").textContent=btn.text;
+
+  const h=now.getHours();
+  $("#greetSmall").textContent=(h<12?"Good morning":h<18?"Good afternoon":"Good evening")+(cfg.name?", "+cfg.name:"");
+  $("#greetBig").textContent=isToday?"How are your prayers today?":isFuture?"A day to look forward to":"Catching up on this day";
+
+  const rows=times||PR.map(p=>({id:p[0],name:p[1],ar:p[2],at:null}));
+  $("#list").innerHTML=rows.map((p,i)=>{
+    const done=!!log[p.id],dis=isFuture;
+    const late=!done&&!isFuture&&(isToday?(p.at&&p.at.getTime()+90*6e4<now):true);
+    return `<div class="row c${i}${done?" done":""}${late?" late":""}${dis?" dis":""}" data-id="${p.id}"><span class="fl${done?" on":""}${popId===p.id?" pop":""}">${FLOWER}</span><div class="n">${p.name}<small>${p.ar}</small></div><div class="t">${p.at?fmt(p.at):"--:--"}</div></div>`;
+  }).join("");
+}
+
+/* ---------- render: history ---------- */
+function renderHistory(){
+  const today=startOfDay(new Date()),y=hm.getFullYear(),m=hm.getMonth();
+  $("#mTitle").textContent=hm.toLocaleDateString([],{month:"long",year:"numeric"});
+  $("#mNext").disabled=new Date(y,m+1,1)>today;
+  $("#calH").innerHTML=Array.from({length:7},(_,i)=>`<span>${addDays(new Date(2024,0,1),i).toLocaleDateString([],{weekday:"narrow"})}</span>`).join("");
+  const n=new Date(y,m+1,0).getDate();
+  let h="<i></i>".repeat((new Date(y,m,1).getDay()+6)%7),mc=0,md=0;
+  for(let i=1;i<=n;i++){
+    const d=new Date(y,m,i),k=dkey(d),c=countOf(k);
+    if(d<=today){md++;mc+=c}
+    const st=c===5?"":c>0?` style="background:rgba(224,99,154,${(.14+c*.1).toFixed(2)})"`:"";
+    h+=`<button class="${c===5?"full ":""}${d>today?"fut ":""}${sameDay(d,today)?"today ":""}${sameDay(d,sel)?"sel":""}"${st} data-k="${k}">${i}${c===5?"<em>✓</em>":""}</button>`;
+  }
+  $("#calG").innerHTML=h;
+  $("#stStreak").textContent=streakOf(countOf);
+  $("#stMonth").textContent=md?Math.round(mc/(md*5)*100)+"%":"0%";
+  $("#stMonthL").textContent=(y===today.getFullYear()&&m===today.getMonth())?"this month":hm.toLocaleDateString([],{month:"long"});
+  $("#stTotal").textContent=totalTicks();
+}
+
+/* ---------- friends ---------- */
+const CODE_CHARS="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const genCode=()=>{const a=new Uint8Array(8);crypto.getRandomValues(a);return [...a].map(x=>CODE_CHARS[x%CODE_CHARS.length]).join("")};
+const fmtCode=c=>c.slice(0,4)+"-"+c.slice(4);
+function buildDays(){
+  const out={},t=startOfDay(new Date());
+  for(let i=0;i<35;i++){const k=dkey(addDays(t,-i)),l=getLog(k),s=PR.map(p=>l[p[0]]?"1":"0").join("");if(s!=="00000")out[k]=s}
+  return out;
+}
+const Cloud={
+  FB:null,_t:null,
+  configured(){const c=window.FIREBASE_CONFIG;return !!(c&&c.apiKey&&c.projectId)},
+  async init(){
+    if(this.FB)return this.FB;
+    if(!this.configured())throw Object.assign(new Error("nocfg"),{code:"nocfg"});
+    const V="https://www.gstatic.com/firebasejs/10.12.2/";
+    const [A,Au,F]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js"),import(V+"firebase-firestore.js")]);
+    const app=A.initializeApp(window.FIREBASE_CONFIG),auth=Au.getAuth(app),db=F.getFirestore(app);
+    await new Promise(res=>{const un=Au.onAuthStateChanged(auth,()=>{un();res()})});
+    if(!auth.currentUser)await Au.signInAnonymously(auth);
+    return this.FB={auth,db,doc:F.doc,getDoc:F.getDoc,setDoc:F.setDoc,deleteDoc:F.deleteDoc};
+  },
+  async createProfile(name){
+    const fb=await this.init();let code,tries=0;
+    do{code=genCode();if(!(await fb.getDoc(fb.doc(fb.db,"shared",code))).exists())break}while(++tries<5);
+    await fb.setDoc(fb.doc(fb.db,"shared",code),{owner:fb.auth.currentUser.uid,name,days:buildDays(),updatedAt:Date.now()});
+    return {code,name};
+  },
+  async push(){
+    if(!me)return;const fb=await this.init();
+    await fb.setDoc(fb.doc(fb.db,"shared",me.code),{owner:fb.auth.currentUser.uid,name:cfg.name||me.name,days:buildDays(),updatedAt:Date.now()});
+  },
+  queuePush(){
+    if(!me||!this.configured())return;
+    clearTimeout(this._t);this._t=setTimeout(()=>this.push().catch(()=>{}),800);
+  },
+  async fetchFriend(code){const fb=await this.init();const s=await fb.getDoc(fb.doc(fb.db,"shared",code));return s.exists()?s.data():null},
+  async stopSharing(){if(!me)return;const fb=await this.init();await fb.deleteDoc(fb.doc(fb.db,"shared",me.code))}
+};
+window.__Cloud=Cloud;
+
+const setFrMsg=t=>{$("#frMsg").textContent=t||""};
+function cloudErr(e){
+  const c=(e&&e.code)||"";
+  if(/permission/.test(c))return "Permission denied — check the Firestore rules (see FRIENDS_SETUP.md).";
+  if(/operation-not-allowed|admin-restricted/.test(c))return "Turn on Anonymous sign-in in Firebase → Authentication.";
+  if(!navigator.onLine||/unavailable|network/.test(c))return "You seem to be offline.";
+  return "Something went wrong ("+(c||(e&&e.message)||e)+").";
+}
+function ago(ts){
+  if(!ts)return "not synced yet";
+  const m=Math.round((Date.now()-ts)/60000);
+  return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+"h ago":Math.round(m/1440)+"d ago";
+}
+function friendCard(f,i){
+  const days=f.days||{},valid=s=>typeof s==="string"&&/^[01]{5}$/.test(s);
+  const get=k=>valid(days[k])?[...days[k]].filter(c=>c==="1").length:0;
+  const ts=valid(days[dkey()])?days[dkey()]:"00000",st=streakOf(get),t0=startOfDay(new Date());
+  const wk=Array.from({length:7},(_,j)=>{const d=addDays(t0,j-6);return `<div><i><b style="height:${get(dkey(d))*20}%"></b></i>${d.toLocaleDateString([],{weekday:"narrow"})}</div>`}).join("");
+  return `<div class="glass fr"><div class="fr-top"><div class="av">${esc((f.name||"?").trim().charAt(0).toUpperCase())}</div><div><b>${esc(f.name||"Friend")}</b><small>${st?"🔥 "+st+" day streak":"No streak yet"} · ${ago(f.updatedAt)}</small></div><button class="x" data-act="rm" data-i="${i}" aria-label="Remove">×</button></div>
+<div class="fr-fl">${PR.map((p,j)=>`<div><span class="fl sm c${j}${ts[j]==="1"?" on":""}">${FLOWER}</span><small>${INIT[j]}</small></div>`).join("")}</div><div class="fr-wk">${wk}</div></div>`;
+}
+function renderFriendList(){
+  const el=$("#frList");if(!el)return;
+  el.innerHTML=friends.length?friends.map(friendCard).join(""):`<p class="hint center">No friends yet. Share your code or add theirs 🌸</p>`;
+}
+function renderFriends(auto){
+  const b=$("#frBody");
+  if(!Cloud.configured()){
+    b.innerHTML=`<div class="glass card"><small class="cap">Almost there</small><div class="code" style="font-size:32px">Friends needs a quick setup</div><p class="hint">Connecting with friends uses a free Firebase project. Add its config to <b>firebase-config.js</b> and publish the Firestore rules — the steps are in <b>FRIENDS_SETUP.md</b>. Everything else in the app works without it.</p></div>`;
+    return;
+  }
+  if(!me){
+    b.innerHTML=`<div class="glass card"><small class="cap">Create your profile</small><p class="hint" style="margin-bottom:12px">${ls.get("pendingAdd",null)?"A friend invited you! ":""}Pick a name and you'll get a personal code. Friends who add it can see which prayers you tick — nothing else.</p><input class="inp" id="frName" maxlength="24" placeholder="Your name" value="${esc(cfg.name||"")}"><div class="btnrow" style="margin-top:12px"><button class="pill pri" data-act="create">Create my code</button></div></div>`;
+    return;
+  }
+  b.innerHTML=`<div class="glass card"><small class="cap">Your code</small><div class="code">${fmtCode(me.code)}</div><div class="btnrow"><button class="pill" data-act="copy">Copy</button><button class="pill pri" data-act="share">Share link</button></div><p class="hint">Anyone who has this code can see which prayers you ticked. Keep it for people you trust.</p><button class="link" data-act="stop">Stop sharing</button></div>
+<div class="glass card"><b>Add a friend</b><div class="addrow"><input class="inp" id="frCode" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="Friend's code"><button class="pill pri" data-act="add">Add</button></div></div>
+<div class="frhead"><span>Friends</span><button class="link" data-act="refresh">Refresh</button></div><div id="frList"></div>`;
+  renderFriendList();
+  const pend=ls.get("pendingAdd",null);
+  if(pend){ls.del("pendingAdd");$("#frCode").value=pend;setFrMsg("Tap “Add” to add this friend.")}
+  else if(auto&&friends.length)refreshFriends();
+}
+async function refreshFriends(){
+  if(!friends.length)return;
+  setFrMsg("Refreshing…");
+  const res=await Promise.allSettled(friends.map(f=>Cloud.fetchFriend(f.code)));
+  let err=null;
+  res.forEach((r,i)=>{
+    if(r.status==="fulfilled"){const d=r.value;if(d){const f=friends[i];f.name=String(d.name||f.name||"Friend").slice(0,24);f.days=d.days||{};f.updatedAt=d.updatedAt||0}}
+    else err=r.reason;
+  });
+  ls.set("friends",friends);setFrMsg(err?cloudErr(err):"");renderFriendList();
+}
+async function createProfile(){
+  const name=($("#frName").value||"").trim().slice(0,24);
+  if(!name)return setFrMsg("Please enter your name.");
+  cfg.name=name;ls.set("cfg",cfg);setFrMsg("Creating…");
+  try{me=await Cloud.createProfile(name);ls.set("me",me);setFrMsg("");renderFriends();render()}
+  catch(e){setFrMsg(cloudErr(e))}
+}
+async function addFriend(){
+  const raw=($("#frCode").value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(raw.length!==8)return setFrMsg("A code has 8 letters and numbers.");
+  if(raw===me.code)return setFrMsg("That's your own code 🙂");
+  if(friends.some(f=>f.code===raw))return setFrMsg("Already in your list.");
+  setFrMsg("Looking…");
+  try{
+    const d=await Cloud.fetchFriend(raw);
+    if(!d)return setFrMsg("No one found with that code.");
+    friends.unshift({code:raw,name:String(d.name||"Friend").slice(0,24),days:d.days||{},updatedAt:d.updatedAt||0});
+    ls.set("friends",friends);$("#frCode").value="";setFrMsg("Added 🌸");renderFriendList();
+  }catch(e){setFrMsg(cloudErr(e))}
+}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch{try{prompt("Copy this:",t)}catch{}return false}}
+$("#frBody").onclick=async e=>{
+  const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
+  if(a==="create")createProfile();
+  else if(a==="add")addFriend();
+  else if(a==="refresh")refreshFriends();
+  else if(a==="rm"){friends.splice(+b.dataset.i,1);ls.set("friends",friends);renderFriendList()}
+  else if(a==="copy"){if(await copyText(fmtCode(me.code)))setFrMsg("Code copied 🌸")}
+  else if(a==="share"){
+    const url=location.origin+location.pathname+"?add="+me.code,text="Add me on Salat Tracker 🌸 My code: "+fmtCode(me.code);
+    if(navigator.share)navigator.share({title:"Salat Tracker",text,url}).catch(()=>{});
+    else if(await copyText(text+" "+url))setFrMsg("Link copied 🌸");
+  }
+  else if(a==="stop"){
+    if(!confirm("Stop sharing? Your code will stop working and friends will no longer see your prayers."))return;
+    try{await Cloud.stopSharing()}catch(err){return setFrMsg(cloudErr(err))}
+    me=null;ls.del("me");setFrMsg("");renderFriends();
+  }
+};
+
+/* ---------- tabs & events ---------- */
+function render(){if(tab==="today")renderToday();else if(tab==="history")renderHistory()}
+function setTab(t){
+  tab=t;document.body.dataset.tab=t;
+  $$("[data-page]").forEach(s=>s.hidden=s.dataset.page!==t);
+  $$(".nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
+  scrollTo(0,0);
+  if(t==="today")renderToday();
+  if(t==="history"){hm=new Date(sel.getFullYear(),sel.getMonth(),1);renderHistory()}
+  if(t==="friends")renderFriends(true);
+  if(t==="settings")updateNotif();
+}
+$(".nav").onclick=e=>{const b=e.target.closest("button");if(b)setTab(b.dataset.tab)};
+$("#wk").onclick=e=>{const b=e.target.closest(".d");if(b)selectDate(parseKey(b.dataset.k))};
+$("#wkPrev").onclick=()=>{wkAnchor=addDays(wkAnchor,-7);renderToday()};
+$("#wkNext").onclick=()=>{wkAnchor=addDays(wkAnchor,7);renderToday()};
+$("#list").onclick=e=>{const r=e.target.closest(".row");if(r&&!r.classList.contains("dis"))toggle(r.dataset.id)};
+$("#heroBtn").onclick=()=>{if(heroTarget)toggle(heroTarget)};
+$("#calG").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=parseKey(b.dataset.k);wkAnchor=d;setTab("today");selectDate(d)};
+$("#mPrev").onclick=()=>{hm=new Date(hm.getFullYear(),hm.getMonth()-1,1);renderHistory()};
+$("#mNext").onclick=()=>{hm=new Date(hm.getFullYear(),hm.getMonth()+1,1);renderHistory()};
+$("#notifBtn").onclick=askNotif;$("#notifBtn2").onclick=askNotif;
+$("#testBtn").onclick=()=>showNote("🌸 Test","Reminders work on this device 💜","salat-test").catch(()=>{});
+
+function fillSettings(){$("#sName").value=cfg.name||"";$("#sCity").value=cfg.city;$("#sCountry").value=cfg.country;$("#sMethod").value=cfg.method;$("#sOffset").value=cfg.offset}
+$("#save").onclick=()=>{
+  cfg={name:$("#sName").value.trim().slice(0,24),city:$("#sCity").value.trim()||"Tunis",country:$("#sCountry").value.trim()||"Tunisia",method:$("#sMethod").value,offset:Math.max(0,Math.min(60,+$("#sOffset").value||0))};
+  ls.set("cfg",cfg);timesCache={};fillSettings();Cloud.queuePush();refreshAll();
+  const b=$("#save");b.textContent="Saved 🌸";setTimeout(()=>b.textContent="Save",1600);
+};
+
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden)return;
+  const t=dkey();if(t!==lastToday){lastToday=t;sel=startOfDay(new Date());wkAnchor=new Date(sel)}
+  refreshAll();Cloud.queuePush();
+});
+setInterval(()=>{if(document.hidden)return;if(tab==="today")renderToday();checkDue()},30000);
+
+/* ---------- boot ---------- */
+fillSettings();updateNotif();renderToday();
+const addParam=new URLSearchParams(location.search).get("add");
+if(addParam){
+  history.replaceState(null,"",location.pathname);
+  ls.set("pendingAdd",addParam);
+  setTab("friends");
+}
+refreshAll();Cloud.queuePush();
+</script>
+</body>
+</html>
